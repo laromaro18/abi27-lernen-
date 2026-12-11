@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abi 2027 Lernübersicht</title>
+<meta name="claude:search" content="Lern-App für das Landesabitur 2027 in Hessen. Man wählt seine Prüfungsfächer als Leistungs- oder Grundkurs und sieht die Themen aus KCGO und Abiturerlass in der Reihenfolge Q1 bis Q4, setzt pro Thema eine Ampel, hakt Lernzettel ab und misst Lernzeit mit Timer oder per Hand. Tafelgrüner Kopf mit Countdown zur ersten Prüfung, Fächerkarten mit Ampel-Balken.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#15201d,#e7eee9);--mut:light-dark(#5b6763,#9aa8a2);--line:light-dark(#dfe5e2,#26312d);--card:light-dark(#f4f6f5,#18211e);--board:#1f3d36;--chalk:#f2c230;--r:#d63a2f;--y:#e5ad06;--g:#2e9a4f;--off:light-dark(#d5dcd9,#33403b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+header{background:var(--board);color:#eef3ef;padding-block:22px 0}
+header .top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
+.cd{display:flex;align-items:baseline;gap:10px}
+.cd b{font-size:clamp(40px,8vw,64px);line-height:1;color:var(--chalk);font-weight:800}
+.cd span{max-width:16em;font-size:15px;opacity:.9}
+nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700;color:#d6e2dc}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding-block:24px 60px}
+h2{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 6px}
+h3{font-size:20px;margin:28px 0 10px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--chalk);border-color:var(--chalk);color:#1a1a12}
+.btn.dark{background:var(--board);border-color:var(--board);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;text-decoration:none}
+.card h4{margin:0;font-size:20px;display:flex;justify-content:space-between;gap:8px}
+.lvl{font-size:13px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--board);color:#fff;align-self:flex-start}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--off)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.big{font-size:28px;font-weight:800;line-height:1}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stats div{display:flex;flex-direction:column}
+.tp{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:start}
+.tp .t{font-weight:600}
+.tp .num{color:var(--mut);font-weight:700;margin-right:6px}
+.tag{display:inline-block;font-size:13px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--mut);margin-top:4px}
+.tag.x{border-color:var(--board);color:light-dark(var(--board),#9fd3c2)}
+.lk{font-size:14px;color:var(--mut);margin-top:4px}
+.amp{display:flex;gap:6px}
+.amp button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--off);position:relative}
+.amp button[data-a=r][aria-pressed=true]{background:var(--r)}
+.amp button[data-a=y][aria-pressed=true]{background:var(--y)}
+.amp button[data-a=g][aria-pressed=true]{background:var(--g)}
+.amp button[aria-pressed=false]{border-color:var(--off)}
+.amp button[data-a=r]{box-shadow:inset 0 0 0 3px light-dark(#f2c8c4,#5a2622)}
+.amp button[data-a=y]{box-shadow:inset 0 0 0 3px light-dark(#f4e1a6,#5a4a14)}
+.amp button[data-a=g]{box-shadow:inset 0 0 0 3px light-dark(#c4e6cf,#1f4a2d)}
+.tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--g)}
+.link{background:none;border:0;min-height:44px;padding:0 10px;color:var(--mut);text-decoration:underline}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+input[type=text],input[type=number],input[type=date],select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--mut)}
+.qh{display:flex;align-items:baseline;gap:10px;margin:30px 0 6px;flex-wrap:wrap}
+.qh b{font-size:22px;color:var(--board)}
+:root[data-theme=dark] .qh b{color:var(--chalk)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qh b{color:var(--chalk)}}
+.timer{background:var(--board);color:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.timer .clock{font-size:clamp(48px,12vw,88px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--chalk)}
+.timer select{background:#173029;color:#fff;border-color:#3a5b52}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.hb{display:grid;grid-template-columns:8em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0}
+.hb .tr{height:18px;background:var(--off);border-radius:9px;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--board)}
+:root[data-theme=dark] .hb .tr i{background:var(--chalk)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hb .tr i{background:var(--chalk)}}
+.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.ses{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;min-width:52px;border:0;background:var(--bg);font-weight:700;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--board);color:#fff}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:var(--chalk);font-weight:800;min-height:36px}
+.note{background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;border-radius:18px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:14px}
+.empty{background:var(--card);border-radius:16px;padding:24px}
+@media (max-width:600px){.hb{grid-template-columns:6.5em minmax(0,1fr) 4em}.tp{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Abi 2027</h1>
+      <div class="cd" id="cd"><b>–</b><span>Trag bei deinen Fächern die Prüfungstermine ein, dann siehst du hier den Countdown.</span></div>
+    </div>
+    <nav id="nav" aria-label="Bereiche">
+      <a href="#start">Übersicht</a>
+      <a href="#lernzeit">Lernzeit</a>
+      <a href="#faecher">Meine Fächer</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="app"><p>Lädt …</p></main>
+<footer class="wrap small mut" style="padding-block:20px 40px;border-top:1px solid var(--line)">Private Lernhilfe von Schülerinnen und Schülern, kein Angebot des Hessischen Ministeriums für Kultus, Bildung und Chancen. Themen sinngemäß nach KCGO und Abiturerlass 2027 (Quellen bei jedem Fach). Verbindlich sind allein die offiziellen Dokumente und deine Lehrkräfte.</footer>
+<div id="toast" class="toast" hidden></div>
+<script>
+{
+/* Themen: Abiturerlass Landesabitur 2027 (Erlass vom 2.7.2025) und KCGO Hessen. Status: x = im Abiturerlass 2027 festgelegt, v = laut KCGO verbindlich, e = Erlass legt fest, ob es drankommt, f = laut KCGO nicht verbindlich. 5. Feld: abweichender Status im GK ("-" = nur LK). */
+const ER='https://kultus.hessen.de/sites/kultus.hessen.de/files/2026-08/abiturerlass_la_2027.pdf';
+const K='https://kultus.hessen.de/sites/kultus.hessen.de/files/';
+const TERM='https://kultus.hessen.de/schulsystem/schulformen-und-bildungsgaenge/gymnasium/landesabitur/termine-landesabitur';
+const ERN='Themen aus dem Abiturerlass zum Landesabitur 2027 (Abschnitt III), sinngemäß zusammengefasst. Bei genauen Formulierungen gilt der Erlass.';
+const KCN='Themenfelder und Verbindlichkeit aus dem KCGO, das ab dem Abitur 2027 gilt. Welche der Themenfelder mit „per Erlass möglich“ der Abiturerlass 2027 für dein Fach festlegt, konnte ich aus dem Erlass nicht vollständig auslesen. Frag deine Lehrkraft und blende aus, was bei euch nicht drankommt.';
+const LK15=['2027-04-15','2027-04-19'];
+const SUBJ=[
+{id:'deutsch',name:'Deutsch',kind:'x',src:ER,sec:'III.1',dates:['2027-04-27'],lkn:'LK zusätzlich: programmatische und pragmatische Texte (z. B. zu Sprache, Natur, Medienwandel, Romantik in der Moderne) und Stoffe der europäischen Tradition wie Prometheus und Faust.',q:[
+ ['',[['','Literatur um 1800, Schwerpunkt Romantik','x'],['','Heinrich von Kleist: Der zerbrochne Krug (mit 12. Auftritt bzw. Variant)','x']]],
+ ['',[['','Johann Wolfgang von Goethe: Faust I','x'],['','Sprache und Öffentlichkeit','x'],['','Ein Drama des 19. Jahrhunderts mit Theaterbezug','x']]],
+ ['',[['','Franz Kafka: Der Prozess','x'],['','Literatur des Expressionismus','x'],['','Literarische Moderne in Epik, Dramatik und Lyrik','x'],['','Anthropologische Grundfragen','x'],['','Neuanfänge nach 1945 bzw. 1989/90','x'],['','Jenny Erpenbeck: Heimsuchung (Q3/Q4)','x']]],
+ ['',[['','Literarisches Leben der Gegenwart: eine Neuerscheinung, Literaturkritik, Selbstaussagen der Autorin oder des Autors','x']]]]},
+{id:'englisch',name:'Englisch',kind:'x',src:ER,sec:'III.2',dates:['2027-04-30'],lkn:'LK: mindestens zwei Romane als Ganzschrift, dazu Kurzgeschichten und Gedichte aus verschiedenen Epochen.',q:[
+ ['',[['TF2','Politics, culture, society – Bezugskultur USA','x'],['','Brit Bennett: The Vanishing Half','x']]],
+ ['',[['TF8','Wissenschaft und Technik','x'],['','Film: Ex Machina','x']]],
+ ['',[['TF3','Bezugskultur Vereinigtes Königreich','x'],['','George Orwell: Shooting an Elephant','x'],['','Hanif Kureishi: My Son the Fanatic','x'],['','Zadie Smith: The Embassy of Cambodia','x'],['','William Shakespeare: Macbeth','x','','-']]],
+ ['',[['TF1','Das Individuum und die Gesellschaft','x']]]]},
+{id:'franz',name:'Französisch',kind:'x',src:ER,sec:'III.3',dates:['2027-05-03'],lkn:'GK: ein Drama und ein Roman. LK: ein Drama und zwei Romane, dazu Werke und Textauszüge aus weiteren Jahrhunderten.',q:[
+ ['',[['TF1','Modes de vie en transformation','x'],['','Édouard Louis: Qui a tué mon père','x']]],
+ ['',[['TF4','La France et la francophonie','x'],['','Gaël Faye: Petit pays','x']]],
+ ['',[['TF6','Le monde du travail','x'],['','Film: Sage-homme','x']]],
+ ['',[['TF7','Les médias','x']]]]},
+{id:'latein',name:'Latein',kind:'x',src:ER,sec:'III.4',dates:['2027-04-15','2027-04-28'],lkn:'Übersetzung im LK 160–180 Wörter (Cicero, Vergil, Seneca), im GK 130–145 Wörter (Cicero, Ovid, Seneca).',q:[
+ ['',[['Q1.1','Der ideale Redner, seine Macht und seine Verantwortung','x'],['Q1.2','Die ideale Rede in der antiken Theorie','x'],['Q1.4','Rhetorische Praxis in der Poesie','x'],['','Cicero: Orator 69–71, De inventione I 1–9 (Auszüge)','x','','-']]],
+ ['',[['Q2.1','Das Individuum und die Gemeinschaft','x'],['Q2.2','Staatspräsentation und Staatsinterpretation im Prinzipat','x'],['Q2.3','Engagement in der Gemeinschaft oder Rückzug ins Private?','x'],['','Vergil: Aeneis, Ausschnitte aus Buch IV','x','','-']]],
+ ['',[['Q3.1','Leben nach dem Ideal – die Lehren der Stoa','x'],['Q3.2','Leben nach Interessenlage – die Lehren Epikurs','x'],['','Seneca: Epistulae morales 1 und 76','x','','-']]],
+ ['',[['Q4.3','Die Rezeption antiker Philosophie','x'],['','Pico della Mirandola: De hominis dignitate §4–6','x','','-']]]]},
+{id:'spanisch',name:'Spanisch',kind:'x',src:ER,sec:'III.7',dates:['2027-04-15','2027-04-28'],lkn:'Q4 konnte ich im Erlass nicht vollständig lesen. Prüf, ob neben Q4.2 noch ein Themenfeld dazukommt.',q:[
+ ['',[['Q1.1','La conquista de América','x','Kolonien und Unabhängigkeit'],['Q1.2','El mundo hispanohablante (Referenzland Bolivien)','x','Nationale Identität'],['Q1.3','Desigualdad social y económica','x','Drogenkonflikt, z. B. Mexiko'],['','Film: También la lluvia','x']]],
+ ['',[['Q2.1','Opresión y emancipación política (Zweite Republik, Bürgerkrieg)','x','Bürgerkrieg in Lyrik, Kunst und Musik'],['Q2.2','La dictadura franquista','x','Politisches Exil'],['Q2.4','Democratización e identidad nacional (Referenzregion Andalusien)','x','Katalonien'],['','Manuel Rivas: La lengua de las mariposas','x','','-'],['','Julio Llamazares: El desaparecido','x','','-']]],
+ ['',[['Q3.1','Formas de convivencia (Machismo, Feminismus, Familienmodelle)','x','Geschlechtsbezogene Gewalt'],['Q3.2','Procesos migratorios','x','Fuga de cerebros'],['','Laura Esquivel: Como agua para chocolate','x','','-']]],
+ ['',[['Q4.2','Responsabilidad ecológica','x','Erneuerbare Energien']]]]},
+{id:'kunst',name:'Kunst',kind:'x',src:ER,sec:'III.9',dates:LK15,lkn:'Das Ende des Kunst-Abschnitts (LK-Teil von Q3.1 und ein mögliches Q4.2) konnte ich nicht lesen.',q:[
+ ['',[['Q1.1','Malerei und Zeichnung: vom Gegenständlichen zum Ungegenständlichen (Impressionismus: Berthe Morisot, Gustave Caillebotte)','x','Skizze und Fragment bei Morisot'],['Q1.2','Malerische, grafische und plastische Ausdrucksmittel','x','Varianten entwickeln, besonders Skizze und Fragment'],['Q1.4','Brechung von Konventionen: Edward Hopper und der amerikanische Traum in der Großen Depression','x',"Georgia O'Keeffe und biografische Aspekte des Konventionsbruchs"]]],
+ ['',[['Q2.1','Fotografie – Hinterfragung der Wirklichkeit (dokumentarisch: Cartier-Bresson, Barbara Klemm, Nan Goldin; inszeniert: Richard Avedon, Jeff Wall, Annie Leibovitz)','x','Kategorisierung von Fotografien, besonders in Kunst und Werbung'],['Q2.2','Fotografische und gebrauchsgrafische Ausdrucksmittel','x','Komplexes mediales Produkt, z. B. Broschüre oder interaktive Oberfläche'],['Q2.4','Bildsprache und Typografie','x','Anspruchsvolles Layout: Faltkarten, Flyer, Einladungskarten']]],
+ ['',[['Q3.1','Architektur: Bauten der Renaissance, Moderne und Postmoderne','x'],['Q3.2','Architektonische Ausdrucksmittel (Grund- und Aufriss, Fassade oder Innenraum)','x','Entwurfsgrafik oder dreidimensionales Modell']]],
+ ['',[['Q4.1','Zitat als Strategie: Cindy Sherman, Untitled Film Stills (1977–1980)','x','Hommage, Paraphrase und Parodie vertiefend deuten']]]]},
+{id:'mathe',name:'Mathematik',kind:'k',src:K+'2025-10/kerncurriculum_gymnasiale_oberstufe-mathematik.pdf',dates:['2027-05-05'],q:[
+ ['Analysis',[['Q1.1','Einführung in die Integralrechnung','v'],['Q1.2','Anwendungen der Integralrechnung','v','Rotationskörper, uneigentliche Integrale'],['Q1.3','Vertiefung der Differenzial- und Integralrechnung','v','Parameterfunktionen, Glockenkurven, logistisches Wachstum'],['Q1.4','Integrationsmethoden','f'],['Q1.5','Gewöhnliche Differenzialgleichungen','f']]],
+ ['Analytische Geometrie, lineare Algebra und Vertiefung der Analysis',[['Q2.1','Vertiefung der Analysis','v','Natürlicher Logarithmus, Verknüpfen von Funktionen'],['Q2.2','Orientieren und Bewegen im Raum','v'],['Q2.3','Geraden und Ebenen im Raum','v','Normalenform, Vektorprodukt, Geradenscharen'],['Q2.4','Matrizen zur Beschreibung von Übergangsprozessen','f'],['Q2.5','Matrizen zur Darstellung linearer geometrischer Abbildungen','f']]],
+ ['Stochastik',[['Q3.1','Grundlegende Begriffe und Methoden der Stochastik','v'],['Q3.2','Wahrscheinlichkeitsverteilungen','v'],['Q3.3','Hypothesentests','v','','f'],['Q3.4','Prognose- und Konfidenzintervalle','f'],['Q3.5','Statistik und weitere Wahrscheinlichkeitsverteilungen','f']]],
+ ['Funktionenscharen, Problemlösen und Argumentieren',[['Q4.1','Funktionenscharen','v'],['Q4.2','Problemlösen und Argumentieren','f'],['Q4.3','Komplexe Zahlen','f']]]]},
+{id:'bio',name:'Biologie',kind:'k',src:K+'2025-10/kerncurriculum_gymnasiale_oberstufe-biologie.pdf',dates:['2027-04-16'],q:[
+ ['Genetik und Gentechnik',[['Q1.1','Speicherung und Realisierung genetischer Information','v'],['Q1.2','Gene und Gentechnik','v'],['Q1.3','Humangenetik','v'],['Q1.4','Anwendungsgebiete der Gentechnik und ihre gesellschaftlichen Herausforderungen','f','z. B. CRISPR/Cas'],['Q1.5','Modelle zur Steuerung der Genaktivität','f']]],
+ ['Evolution; Informationsverarbeitung in Lebewesen',[['Q2.1','Entstehung und Entwicklung des Lebens','v','z. B. Evolution des Menschen'],['Q2.2','Spannungsfeld Evolutionstheorie','f'],['Q2.3','Neurobiologie','v','z. B. Rezeptorpotenzial, Lernen'],['Q2.4','Sinnesorgane und Gehirn','f']]],
+ ['Ökosysteme; Stoffwechselphysiologie',[['Q3.1','Strukturen und Zusammenhänge in Ökosystemen','v','Stickstoffkreislauf, Populationswachstum, r-/K-Strategien'],['Q3.2','Grundlegende Stoffwechselprozesse: Fotosynthese und Grundlagen der Zellatmung','v','u. a. Lichtsammelkomplex'],['Q3.3','Adaptationen von Pflanzen und Tieren an ihre Umwelt','f']]],
+ ['Einfluss des Menschen auf Ökosysteme; Nachhaltigkeit, Biodiversität',[['Q4.1','Einfluss des Menschen auf Ökosysteme; Nachhaltigkeit, Biodiversität','v'],['Q4.2','Dynamik von Lebensgemeinschaften','f']]]]},
+{id:'chemie',name:'Chemie',kind:'k',src:K+'2026-07/kcgo_chemie_21.04.2026.pdf',dates:['2027-04-21'],q:[
+ ['Stoffgruppen',[['Q1.1','Chemische Bindung und Strukturen ausgewählter anorganischer und organischer Stoffe','v','z. B. Benzen, Mesomerie'],['Q1.2','Alkanole und Carbonylverbindungen','v','Nucleophile Substitution (SN1/SN2)'],['Q1.3','Alkansäuren und ihre Derivate','v'],['Q1.4','Seifen','f'],['Q1.5','Konservierungsstoffe','f']]],
+ ['Naturstoffe und Synthesechemie',[['Q2.1','Naturstoffe','v','Isoelektrischer Punkt, Chromatografie'],['Q2.2','Grundlagen der Kunststoffchemie','v'],['Q2.3','Chemie der Aromaten','f'],['Q2.4','Organische Werkstoffe','f']]],
+ ['Das chemische Gleichgewicht',[['Q3.1','Chemische Gleichgewichte und ihre Einstellung','v'],['Q3.2','Protolysegleichgewichte','v'],['Q3.3','Redoxgleichgewichte','v'],['Q3.4','Puffersysteme – Säure-Base-Puffer','f'],['Q3.5','Geschwindigkeit chemischer Reaktionen','f']]],
+ ['Energie und Nachhaltigkeit',[['Q4.1','Energetische und kinetische Aspekte chemischer Reaktionen','v'],['Q4.2','Nachhaltige Chemie und Energieumwandlung in der Technik','f'],['Q4.3','Nachhaltige Chemie am Beispiel eines modernen Waschmittels','f']]]]},
+{id:'physik',name:'Physik',kind:'k',src:K+'2025-10/kernkurriculum_gymnasiale_oberstufe-physik.pdf',dates:['2027-04-20'],q:[
+ ['Elektrisches und magnetisches Feld',[['Q1.1','Elektrisches Feld','v','z. B. Flächenladungsdichte'],['Q1.2','Magnetisches Feld','v']]],
+ ['Schwingungen, Induktion und mechanische Wellen',[['Q2.1','Mechanische Schwingungen','v'],['Q2.2','Induktion und elektromagnetische Schwingungen','v'],['Q2.3','Mechanische Wellen','v']]],
+ ['Elektromagnetische Wellen und Quantenphysik',[['Q3.1','Elektromagnetische Wellen','v'],['Q3.2','Welle-Teilchen-Dualismus','v'],['Q3.3','Atomvorstellungen','v']]],
+ ['Struktur von Materie, Raum und Zeit',[['Q4.1','Quantenobjekte','v'],['Q4.2','Technische Anwendungen der Quantenphysik','f'],['Q4.3','Kernphysik','f'],['Q4.4','Spezielle Relativitätstheorie','f'],['Q4.5','Festkörperphysik','f'],['Q4.6','Astrophysik','f']]]]},
+{id:'info',name:'Informatik',kind:'k',src:K+'2025-10/kernkurriculum_gymnasiale_oberstufe-informatik.pdf',dates:LK15,q:[
+ ['Algorithmik und objektorientierte Modellierung',[['Q1.1','Klassen und Objekte','v','Vererbung, abstrakte Klasse, Polymorphie'],['Q1.2','Such- und Sortieralgorithmen','v','Ein effizienter Sortieralgorithmus'],['Q1.3','Rekursion','v','Backtracking','e'],['Q1.4','Höhere Datenstrukturen und ihre objektorientierte Modellierung','e','Binäre Bäume'],['Q1.5','Graphen','e','','-']]],
+ ['Datenbanken',[['Q2.1','ER- und Relationenmodell','v','Rekursive und ternäre Beziehungen, Normalisierung'],['Q2.2','SQL','v','Unterabfragen, DML, DDL, DCL'],['Q2.3','Webdatenbankprojekt','e','Benutzerverwaltung, Zugriffsrechte'],['Q2.4','Datenschutz und Datensicherheit','e'],['Q2.5','Relationenalgebra','e','Vereinigung, Schnitt, Differenz, Umbenennung']]],
+ ['Konzepte und Anwendungen der theoretischen Informatik',[['Q3.1','Formale Sprachen und Grammatiken','v','Chomsky-Hierarchie'],['Q3.2','Endliche Automaten','v','Nichtdeterministische Automaten, Potenzmengenkonstruktion'],['Q3.3','Kellerautomat','e','Berechenbarkeit, Halteproblem'],['Q3.4','Turingmaschine','e','Churchsche These'],['Q3.5','Registermaschine','e']]],
+ ['Vertiefendes Themenfeld',[['Q4.1','Grundlagen der technischen Informatik','e','RS- und D-Flip-Flop'],['Q4.2','Prolog als logische Programmiersprache','e','Listen']]]]},
+{id:'gesch',name:'Geschichte',kind:'k',src:K+'2025-10/kerncurriculum_gymnasiale_oberstufe-geschichte.pdf',dates:LK15,q:[
+ ['Nation, Kapitalismus und Expansion im 19. Jahrhundert',[['Q1.1','Die Revolution 1848/49','v','Nationale Bewegungen am Beispiel Italiens oder Polens'],['Q1.2','Emanzipation im 19. Jahrhundert','e'],['Q1.3','Herrschaft und Gesellschaft im europäischen Vergleich','e','Debatte um den deutschen „Sonderweg“'],['Q1.4','Industrialisierung','e','Smith, Marx'],['Q1.5','Imperialismus','e'],['Q1.6','Erster Weltkrieg','e','Kontroversen um den Kriegsausbruch']]],
+ ['Demokratie und Diktatur (1917–1945)',[['Q2.1','Weimarer Republik','e'],['Q2.2','Aushöhlung der Demokratie in Deutschland','e'],['Q2.3','NS-Diktatur','v','Lokal- oder regionalgeschichtliche Recherche'],['Q2.4','Weltpolitische Faktoren und Krisen','e'],['Q2.5','Russische Revolution und Stalin-Sowjetunion','e'],['Q2.6','Demokratie, Faschismus und Widerstand','e']]],
+ ['Ost-West-Konflikt, postkoloniale Welt, Globalisierung',[['Q3.1','Kalter Krieg','e'],['Q3.2','Teilung Deutschlands','e'],['Q3.3','Weg von der Teilung zur Einheit (laut KCGO-Übersicht verbindlich, bitte prüfen)','v'],['Q3.4','Bipolarität und Multipolarität','e'],['Q3.5','Nahostkonflikt','e'],['Q3.6','Umgang mit der NS-Vergangenheit','e']]],
+ ['Öffentlicher Umgang mit Geschichte',[['Q4.1','Kontroversen über die Vergangenheit','e'],['Q4.2','Geschichtsbilder und Geschichtspolitik','e'],['Q4.3','Wahrnehmung und Deutung von Geschichte im Wandel','e']]]]},
+{id:'puw',name:'Politik und Wirtschaft',kind:'k',src:K+'2026-07/kcgo_politik_und_wirtschaft_21.04.2026_0.pdf',dates:LK15,q:[
+ ['Demokratie im politischen Mehrebenensystem',[['Q1.1','Verfassung und Verfassungswirklichkeit: Rechtsstaatlichkeit und Verfassungskonflikte','v'],['Q1.2','Herausforderungen der Parteiendemokratie','v'],['Q1.3','Demokratie jenseits der Nationalstaaten – Europa entscheidet mit','e'],['Q1.4','Öffentlichkeit im Wandel – Zivilgesellschaft und Medien','e'],['Q1.5','Gemeinwohl und organisierte Interessen','e']]],
+ ['Wirtschaft und Wirtschaftspolitik in der sozialen Marktwirtschaft',[['Q2.1','Konjunkturanalyse und Konjunkturpolitik','v'],['Q2.2','Nachhaltiges Wachstum und fairer Wettbewerb – Ordnungspolitik','v'],['Q2.3','Sicherung der Preisniveaustabilität in der Europäischen Währungsunion','e'],['Q2.4','Arbeitsmarkt- und Tarifpolitik','e'],['Q2.5','Gerechte Sozialpolitik und Staatsfinanzierung','e']]],
+ ['Internationale Beziehungen im Zeitalter der Globalisierung',[['Q3.1','Internationale Konflikte und Konfliktbearbeitung','v'],['Q3.2','Strukturwandel der Weltwirtschaft','v'],['Q3.3','Integration von Schwellen- und Entwicklungsländern','e'],['Q3.4','Herausforderung: transnationale Demokratie','e'],['Q3.5','Weltumweltpolitik','e']]],
+ ['Gegenwart und Zukunft Europas in einer globalisierten Welt',[['Q4.1','Entwicklung des politischen Systems Europas','e'],['Q4.2','Chancen und Risiken der wirtschaftlichen Integration Europas','e'],['Q4.3','Die Europäische Union als globaler Akteur','e']]]]},
+{id:'geo',name:'Geographie',kind:'k',src:K+'2025-10/kernkurriculum_gymnasiale_oberstufe-geographie.pdf',dates:LK15,q:[
+ ['Nutzung von Rohstoffen',[['Q1.1','Erschließung und Abbau von Rohstoffen','v'],['Q1.2','Globale Herausforderung: knappe Rohstoffe','v'],['Q1.3','Rohstoffe – notwendige Voraussetzung für Entwicklung?','e'],['Q1.4','Zukunftsfähige, nachhaltige Energieversorgung','e'],['Q1.5','Wasser im 21. Jahrhundert – ein umkämpfter Rohstoff?','e']]],
+ ['Nachhaltige Siedlungsentwicklung und Raumordnung in Deutschland und Europa',[['Q2.1','Raumentwicklung und das Leitbild der Nachhaltigkeit','v'],['Q2.2','Nachhaltige Stadtentwicklung und Strukturwandel','v'],['Q2.3','Ländlicher Raum – Herausforderungen und Perspektive','e'],['Q2.4','Wachsen oder schrumpfen – Entwicklung von Städten','e'],['Q2.5','Städte „außer Rand und Band“ – Steuerung','e']]],
+ ['Globalisierte Wirtschaft und nachhaltige Entwicklung',[['Q3.1','Entwicklungszusammenarbeit und internationale Konflikte – Agenda 2030','v'],['Q3.2','Strukturwandel der Weltwirtschaft – Globalisierung','v'],['Q3.3','Landwirtschaft in den Industrieländern','e'],['Q3.4','Altindustrialisiertes Erbe und Industrie 4.0','e'],['Q3.5','Unternehmen in der Globalisierung','e']]],
+ ['Nachhaltige Zukunftsgestaltung in einer globalisierten Welt',[['Q4.1','Voraussetzungen für nachhaltige Entwicklung in der EU','e'],['Q4.2','Bevölkerung und Migration','e'],['Q4.3','Nachhaltige Nahrungsmittelproduktion','e']]]]},
+{id:'evrel',name:'Evangelische Religion',kind:'k',src:K+'2026-07/kcgo_evangelische_religion_21.04.2026.pdf',dates:LK15,q:[
+ ['Jesus Christus',[['Q1.1','Jesus Christus und die Verkündigung des Reiches Gottes','v','Bergpredigt, Gleichnisse'],['Q1.2','Kreuz und Auferstehung, christologische Fragen','v'],['Q1.3','Jesus im jüdischen Kontext','e'],['Q1.4','Jesus in nicht-christlicher Sicht','e'],['Q1.5','Jesuanische Ethik heute','e']]],
+ ['Gott',[['Q2.1','Gottesvorstellungen in Bibel und Tradition','v','Rechtfertigungslehre, Gottesbeweise'],['Q2.2','Religionskritik und Theodizee','v'],['Q2.3','Das trinitarische Gottesverständnis','e'],['Q2.4','„Alltagsatheismus“ und moderner Atheismus','e'],['Q2.5','Gott in den Religionen','e']]],
+ ['Christliche Menschenbilder und Ethik',[['Q3.1','Christliche Menschenbilder','v','Luther: Von der Freiheit eines Christenmenschen'],['Q3.2','Handeln aus christlicher Perspektive','v','Gerechtigkeitstheorien (z. B. Aristoteles, Kant, Rawls)'],['Q3.3','Frieden und Gerechtigkeit','e'],['Q3.4','Ethik der Mitmenschlichkeit','e'],['Q3.5','Schöpfungsethik','e']]],
+ ['Kirche und Christsein in der globalen Welt',[['Q4.1','Kirche und Christsein in der Gesellschaft','e'],['Q4.2','Kirche, Christsein und Macht','e'],['Q4.3','Kirche, Christsein und Formen von Spiritualität','e']]]]},
+{id:'kathrel',name:'Katholische Religion',kind:'k',src:K+'2026-07/kcgo_katholische_religion_21.04.2026.pdf',dates:LK15,q:[
+ ['Jesus Christus – das menschgewordene Wort Gottes',[['Q1.1','Die Reich-Gottes-Botschaft','v','Bergpredigt, Worte und Taten Jesu'],['Q1.2','Die Auferstehung Jesu: Hoffnung über den Tod hinaus','v'],['Q1.3','Jesus in anderen Religionen und Weltanschauungen','e'],['Q1.4','Jesus nachfolgen','e'],['Q1.5','Jesus in Kunst und Kultur','e']]],
+ ['Gott – verborgen und offenbar',[['Q2.1','Gottesrede – angemessen von Gott sprechen','v','Gottesbeweise'],['Q2.2','Religionskritik','v'],['Q2.3','Theodizeefrage','e','Theologie nach der Shoa'],['Q2.4','Der dreieinige Gott','e']]],
+ ['Ethik – die Frage nach Gut und Böse',[['Q3.1','Moralisch argumentieren – Modelle der Ethik','v','Tugendethik, Freiheitsbegriff'],['Q3.2','Biblische Ethik','v'],['Q3.3','Engagement der Kirche für den Lebensschutz','e'],['Q3.4','Zukunft der Erde, Zukunft des Menschen','e','Digitalisierung und KI']]],
+ ['Kirche – Gemeinde Jesu Christi',[['Q4.1','Selbstverständnis und Auftrag der Kirche','e'],['Q4.2','Kirche in der Welt von heute','e'],['Q4.3','Kirche im Wandel der Zeit','e']]]]},
+{id:'ethik',name:'Ethik',kind:'k',src:K+'2025-10/kernkurriculum_gymnasiale_oberstufe-ethik.pdf',dates:['2027-04-15'],q:[
+ ['Grundpositionen der Ethik',[['Q1.1','Kantische Ethik','v','Weitere Formeln des kategorischen Imperativs, Tugendlehre, Kant-Kritik'],['Q1.2','Utilitarismus','v','Deontologie vs. Konsequentialismus, Präferenzutilitarismus'],['Q1.3','Gefühlsethik','e'],['Q1.4','Antike und moderne Tugendethik','e'],['Q1.5','Verantwortungsethik','e']]],
+ ['Anthropologie und Bereichsethiken',[['Q2.1','Anthropologische Grundpositionen','v','Sprache als Form menschlicher Welthabe'],['Q2.2','Medizinethik','v'],['Q2.3','Menschenbilder der modernen Humanwissenschaften','e','Transhumanismus'],['Q2.4','Tierethik','e'],['Q2.5','Natur- und Umweltethik','e','Klimaethik']]],
+ ['Recht und Gerechtigkeit',[['Q3.1','Theorien der Gerechtigkeit','v'],['Q3.2','Menschenwürde und Menschenrechte','v'],['Q3.3','Schuld und Strafe','e'],['Q3.4','Gewalt und Krieg','e'],['Q3.5','Geltung des Rechts und Staatstheorie','e']]],
+ ['Mensch, Natur und Technik',[['Q4.1','Natur und Mensch','e'],['Q4.2','Mensch und Technik','e'],['Q4.3','Wirkungen technischer Entwicklungen','e']]]]},
+{id:'philo',name:'Philosophie',kind:'k',src:K+'2026-07/kcgo_philosophie_21.04.2026.pdf',dates:['2027-04-15'],q:[
+ ['Zugänge zur Staats- und Geschichtsphilosophie',[['Q1.1','Vom Individuum zur Gesellschaft','v'],['Q1.2','Staatsphilosophie','v','Rawls, Popper'],['Q1.3','Geschichtsphilosophie','e'],['Q1.4','Kulturphilosophie','e'],['Q1.5','Diskurs in einer pluralistischen Gesellschaft','e']]],
+ ['Technik, Erkenntnis und Wissenschaft',[['Q2.1','Technikphilosophie','v','Technikfolgenabschätzung'],['Q2.2','Erkenntnistheorie','v','Kants synthetische Urteile a priori'],['Q2.3','Moderne Wissenschaftstheorie','e'],['Q2.4','Sprachphilosophie','e'],['Q2.5','Naturphilosophie','e']]],
+ ['Körper und Geist – die Frage nach dem Ich',[['Q3.1','Was ist das Ich? – der Problemhorizont','v','Kants transzendentales Selbst'],['Q3.2','Gehirn und Bewusstsein','v','Eigenschaftsdualismus'],['Q3.3','Das Ich als Seele – metaphysische Ansätze','e'],['Q3.4','Freiheit und Determination','e','Libet-Experiment'],['Q3.5','Was bleibt vom Menschen?','e']]],
+ ['Ästhetik',[['Q4.1','Die Frage nach der Kunst und dem Wesen des Schönen','e'],['Q4.2','Wirklichkeitsbezug der Kunst','e'],['Q4.3','Wirkungsmacht Ästhetik','e']]]]},
+{id:'musik',name:'Musik',kind:'k',src:K+'2026-07/kcgo_musik_21.04.2026.pdf',dates:LK15,q:[
+ ['Prinzipien musikalischer Form',[['Q1.1','Dialektisches Prinzip','v'],['Q1.2','Gestaltung, Realisation und Reflexion unterschiedlicher Formmodelle','v'],['Q1.3','Monothematik und kontrapunktisches Prinzip','e','Semiotik in Vokalfugen'],['Q1.4','Formmodelle in Rock, Pop, Jazz und Neuer Musik','e'],['Q1.5','Formmodelle in Bewegung und grafischer Darstellung','e']]],
+ ['Musik im Kontext anderer Künste',[['Q2.1','Musik und Sprache','v','Kunstlied, Melodram'],['Q2.2','Musik und Malerei','v'],['Q2.3','Musik und visuelle Medien','e'],['Q2.4','Musik und Tanz/Bewegung','e'],['Q2.5','Musik und Bühne','e']]],
+ ['Musik im gesellschaftlichen und historischen Kontext',[['Q3.1','Der Weg in die „Moderne“','v','Zwölftonreihen, interkulturelle Einflüsse'],['Q3.2','Wandel des Sonatenhauptsatzes','v','Sonatenrondo'],['Q3.3','Musik in ihrer Zeit','e'],['Q3.4','Funktionalität von Musik','e'],['Q3.5','Gesellschaftliche Rolle von Musikerinnen und Musikern','e']]],
+ ['Musik im subjektiv-individuellen Kontext',[['Q4.1','Interpretation von Musik, musikerschließend','e'],['Q4.2','Rezeptionsgeschichte – Komposition','e'],['Q4.3','Interpretation von Musik, fachpraktisch','e'],['Q4.4','Hörpräferenz und musikalisches Werturteil','e']]]]},
+{id:'sport',name:'Sport',kind:'k',src:K+'2025-10/kernkurriculum_gymnasiale_oberstufe-sport.pdf',dates:['2027-04-19'],q:[
+ ['Grundlagen sportlicher Leistungsfähigkeit',[['Q1.1','Kondition und Koordination','v','Belastung und Anpassung'],['Q1.2','Struktur sportlicher Bewegung','v'],['Q1.3','Kooperation und Konkurrenz im Sportspiel','e'],['Q1.4','Vermittlungskonzepte im Sportspiel','e'],['Q1.5','Wege zum lebenslangen Sporttreiben','e']]],
+ ['Konditionstraining',[['Q2.1','Ausdauertraining','v'],['Q2.2','Krafttraining','v'],['Q2.3','Schnelligkeitstraining','e'],['Q2.4','Beweglichkeitstraining','e'],['Q2.5','Trainieren im Fitnessstudio','e']]],
+ ['Lernen sportlicher Bewegungen und Motive sportlichen Handelns',[['Q3.1','Lernen sportlicher Bewegungen','v'],['Q3.2','Bewegungsantizipation und koordinative Fähigkeiten','v'],['Q3.3','Motive sportlichen Handelns','e'],['Q3.4','Wechselwirkungen zwischen Politik und Sport','e'],['Q3.5','Wechselwirkungen zwischen Wirtschaft, Medien und Sport','e']]],
+ ['Sport im Spannungsfeld von Wirtschaft, Politik und Medien',[['Q4.1','Wirtschaft, Medien und Sport','e'],['Q4.2','Politik und Sport','e'],['Q4.3','Motive sportlichen Handelns','e']]]]}
+];
+const BY=Object.fromEntries(SUBJ.map(s=>[s.id,s]));
+const QN=['Q1','Q2','Q3','Q4'];
+const STL={x:'Abiturerlass 2027',v:'verbindlich laut KCGO',e:'per Erlass möglich',f:'nicht verbindlich'};
+const AL={r:'rot: kann ich noch nicht',y:'gelb: teilweise',g:'grün: sitzt'};
+
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const daysTo=s=>Math.round((parseD(s)-parseD(today()))/864e5);
+const fmtD=s=>{const d=parseD(s);return d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})};
+const fmtM=m=>m>=60?Math.floor(m/60)+' h '+(m%60?pad(m%60)+' min':''):m+' min';
+const hrs=m=>(Math.round(m/6)/10).toLocaleString('de-DE')+' h';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function norm(o){o=o&&typeof o==='object'?o:{};return {v:1,subs:Array.isArray(o.subs)?o.subs:[],tp:o.tp&&typeof o.tp==='object'?o.tp:{},own:o.own&&typeof o.own==='object'?o.own:{},timer:o.timer||null}}
+let st=norm(load('abi27.main'));
+let ses=Array.isArray(load('abi27.ses'))?load('abi27.ses'):[];
+let db=null,me=null,ptm=0,sync='Gespeichert auf diesem Gerät';
+function saveLocal(){try{localStorage.setItem('abi27.main',JSON.stringify(st));localStorage.setItem('abi27.ses',JSON.stringify(ses))}catch(e){}}
+function save(){saveLocal();clearTimeout(ptm);ptm=setTimeout(push,700)}
+async function push(){if(!db)return;try{await db.doc('data/users/'+me+'/main').set({s:JSON.stringify(st),t:Date.now()});sync='Synchronisiert mit deinem Konto'}catch(e){sync='Sync fehlgeschlagen, auf diesem Gerät gespeichert'}showSync()}
+function sesDoc(id){return db.doc('data/users/'+me+'/lists/sessions/'+id)}
+function showSync(){const e=document.getElementById('sync');if(e)e.textContent=sync}
+
+const mySub=id=>st.subs.find(s=>s.id===id);
+const tkey=(sid,q,it,i)=>sid+':'+q+':'+(it[0]||'n'+i);
+function topics(sid){
+  const S=BY[sid],me_=mySub(sid),lvl=me_?.lvl||'GK',out=[];
+  S.q.forEach((qq,qi)=>{
+    const q=QN[qi];
+    qq[1].forEach((it,i)=>{
+      let s=it[2];if(lvl==='GK'&&it[4])s=it[4];
+      if(s==='-')return;
+      out.push({k:tkey(sid,q,it,i),q,num:it[0],t:it[1],s,lk:lvl==='LK'?it[3]:'',own:false});
+    });
+    (st.own[sid]||[]).filter(o=>o.q===q).forEach(o=>out.push({k:sid+':'+q+':'+o.id,q,num:'',t:o.t,s:'o',lk:'',own:true,oid:o.id}));
+  });
+  return out;
+}
+const tps=k=>st.tp[k]||{};
+function counts(sid){
+  const c={r:0,y:0,g:0,o:0,n:0,z:0};
+  topics(sid).forEach(t=>{const x=tps(t.k);if(x.off||t.s==='f')return;c.n++;if(x.z)c.z++;c[x.a||'o']++});
+  return c;
+}
+function minutes(sid,from){return ses.filter(x=>x.sub===sid&&(!from||x.date>=from)).reduce((a,b)=>a+(+b.min||0),0)}
+function weekStart(){const d=new Date();const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+
+function countdown(){
+  const el=document.getElementById('cd');
+  const up=st.subs.filter(s=>s.date&&daysTo(s.date)>=0).sort((a,b)=>a.date<b.date?-1:1);
+  if(!up.length){el.innerHTML='<b>–</b><span>Trag bei deinen Fächern die Prüfungstermine ein, dann siehst du hier den Countdown.</span>';return}
+  const n=up[0],d=daysTo(n.date);
+  el.innerHTML='<b>'+(d===0?'Heute':d)+'</b><span>'+(d===0?'':d===1?'Tag bis ':'Tage bis ')+h(BY[n.id].name)+' am '+h(fmtD(n.date))+'</span>';
+}
+
+function ampBar(c){
+  const tot=Math.max(1,c.n);
+  return '<div class="bar" role="img" aria-label="'+c.g+' grün, '+c.y+' gelb, '+c.r+' rot, '+c.o+' offen">'+['g','y','r'].map(a=>'<i style="width:'+(c[a]/tot*100)+'%;background:var(--'+a+')"></i>').join('')+'</div>';
+}
+
+/* Views */
+function vStart(){
+  if(!st.subs.length)return vPick(true);
+  const ws=weekStart();
+  const totW=st.subs.reduce((a,s)=>a+minutes(s.id,ws),0);
+  let html='<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2>Deine Fächer</h2><p class="mut" style="margin:0">Diese Woche gelernt: <b>'+fmtM(totW)+'</b></p></div>'+timerMini()+'</div><div class="grid" style="margin-top:16px">';
+  html+=st.subs.map(s=>{
+    const S=BY[s.id];if(!S)return'';const c=counts(s.id);const d=s.date?daysTo(s.date):null;
+    return '<a class="card" href="#fach-'+s.id+'"><h4><span>'+h(S.name)+'</span><span class="lvl">'+s.lvl+'</span></h4>'+ampBar(c)+
+    '<div class="legend"><span><i class="dot" style="background:var(--g)"></i>'+c.g+' grün</span><span><i class="dot" style="background:var(--y)"></i>'+c.y+' gelb</span><span><i class="dot" style="background:var(--r)"></i>'+c.r+' rot</span><span><i class="dot" style="background:var(--off)"></i>'+c.o+' offen</span></div>'+
+    '<div class="stats"><div><span class="big">'+c.z+'/'+c.n+'</span><span class="small mut">Lernzettel</span></div><div><span class="big">'+hrs(minutes(s.id))+'</span><span class="small mut">gelernt</span></div><div><span class="big">'+(d===null?'–':d<0?'✓':d)+'</span><span class="small mut">'+(d===null?'kein Termin':d<0?'geschafft':'Tage bis Prüfung')+'</span></div></div></a>';
+  }).join('');
+  html+='</div><p class="small mut" style="margin-top:20px">Gezählt werden alle Themen außer „nicht verbindlich“ und ausgeblendeten. <span id="sync">'+h(sync)+'</span></p>';
+  return html;
+}
+function timerMini(){
+  if(!st.timer)return '<a class="btn pri" href="#lernzeit" style="text-decoration:none;display:inline-flex;align-items:center">Timer starten</a>';
+  return '<a class="btn dark" href="#lernzeit" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px">Läuft: '+h(BY[st.timer.sub]?.name||'')+' <span data-clock></span></a>';
+}
+
+function vFach(sid){
+  const S=BY[sid];const m=mySub(sid);
+  if(!S)return '<p>Fach nicht gefunden. <a href="#start">Zur Übersicht</a></p>';
+  if(!m)return '<h2>'+h(S.name)+'</h2><p>Du hast dieses Fach noch nicht gewählt.</p><button class="btn pri" data-act="addsub" data-id="'+sid+'" data-lvl="GK">Als GK hinzufügen</button> <button class="btn" data-act="addsub" data-id="'+sid+'" data-lvl="LK">Als LK hinzufügen</button>';
+  const all=topics(sid),c=counts(sid);
+  let html='<p style="margin:0"><a href="#start" class="mut">← Übersicht</a></p><div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:8px"><div><h2>'+h(S.name)+'</h2>'+
+  '<div class="row"><span class="seg" role="group" aria-label="Kursniveau">'+['GK','LK'].map(l=>'<button data-act="lvl" data-id="'+sid+'" data-lvl="'+l+'" aria-pressed="'+(m.lvl===l)+'">'+l+'</button>').join('')+'</span>'+
+  '<button class="btn '+(st.timer?.sub===sid?'dark':'pri')+'" data-act="'+(st.timer?.sub===sid?'stop':'start')+'" data-id="'+sid+'">'+(st.timer?.sub===sid?'Timer stoppen <span data-clock></span>':'Timer für '+h(S.name)+' starten')+'</button></div></div>'+
+  '<div style="flex:1 1 260px;max-width:420px">'+ampBar(c)+'<div class="legend" style="margin-top:6px"><span>'+c.g+' grün</span><span>'+c.y+' gelb</span><span>'+c.r+' rot</span><span>'+c.o+' offen</span><span>'+c.z+'/'+c.n+' Lernzettel</span><span>'+fmtM(minutes(sid))+' gelernt</span></div></div></div>';
+  html+='<div class="note" style="margin-top:16px"><div class="row"><label for="date-'+sid+'"><b>Prüfungstermin</b></label><input type="date" id="date-'+sid+'" data-act="date" data-id="'+sid+'" value="'+h(m.date||'')+'"></div>'+
+  '<div class="chips" style="margin-top:8px"><span class="small mut" style="align-self:center">Termine laut Abiturerlass 2027:</span>'+S.dates.map(d=>'<button data-act="setdate" data-id="'+sid+'" data-d="'+d+'">'+h(fmtD(d))+'</button>').join('')+'</div>'+
+  '<p class="small mut" style="margin:6px 0 0">Gleich mit deiner Schule abgleichen, Haupt- und Nachtermine stehen auf der <a href="'+TERM+'">Terminseite des Kultusministeriums</a>.</p></div>';
+  if(S.lkn&&(m.lvl==='LK'||S.kind==='x'))html+='<p class="small mut">'+h(S.lkn)+'</p>';
+  QN.forEach((q,qi)=>{
+    const list=all.filter(t=>t.q===q);
+    const vis=list.filter(t=>!tps(t.k).off&&t.s!=='f'),fak=list.filter(t=>!tps(t.k).off&&t.s==='f'),hid=list.filter(t=>tps(t.k).off);
+    html+='<div class="qh"><b>'+q+'</b><span class="mut">'+h(S.q[qi][0])+'</span></div>';
+    html+=vis.map(row).join('')||'<p class="mut small">Keine Themen eingetragen.</p>';
+    if(fak.length)html+='<details><summary>Laut KCGO nicht verbindlich ('+fak.length+')</summary>'+fak.map(row).join('')+'</details>';
+    if(hid.length)html+='<details><summary>Ausgeblendet ('+hid.length+')</summary>'+hid.map(t=>'<div class="tp"><div class="t"><span class="num">'+h(t.num)+'</span>'+h(t.t)+'</div><button class="btn" data-act="show" data-k="'+h(t.k)+'">Wieder einblenden</button></div>').join('')+'</details>';
+    html+='<form class="row" data-act="own" data-id="'+sid+'" data-q="'+q+'" style="margin-top:6px"><label class="small mut" for="own-'+sid+q+'">Eigenes Thema für '+q+'</label><input type="text" id="own-'+sid+q+'" placeholder="z. B. Thema aus dem Unterricht" style="flex:1 1 200px"><button class="btn">Hinzufügen</button></form>';
+  });
+  html+='<div class="note" style="margin-top:30px"><b>Quelle</b><p style="margin:4px 0 0">'+h(S.kind==='x'?ERN:KCN)+'</p><p style="margin:6px 0 0"><a href="'+(S.kind==='x'?ER:S.src)+'">'+(S.kind==='x'?'Abiturerlass Landesabitur 2027, Abschnitt '+h(S.sec)+' (PDF)':'KCGO '+h(S.name)+' (PDF)')+'</a>'+(S.kind==='k'?' · <a href="'+ER+'">Abiturerlass 2027 (PDF)</a>':'')+'</p></div>';
+  return html;
+}
+function row(t){
+  const x=tps(t.k);
+  return '<div class="tp" data-k="'+h(t.k)+'"><div><div class="t">'+(t.num?'<span class="num">'+h(t.num)+'</span>':'')+h(t.t)+'</div>'+
+  (t.s!=='o'?'<span class="tag '+(t.s==='x'||t.s==='v'?'x':'')+'">'+STL[t.s]+'</span>':'<span class="tag">eigenes Thema</span>')+
+  (t.lk?'<div class="lk">LK zusätzlich: '+h(t.lk)+'</div>':'')+'</div>'+
+  '<div class="amp" role="group" aria-label="Ampel">'+['r','y','g'].map(a=>'<button data-act="amp" data-a="'+a+'" aria-pressed="'+(x.a===a)+'" aria-label="'+AL[a]+'" title="'+AL[a]+'"></button>').join('')+'</div>'+
+  '<div class="tools"><label class="chk"><input type="checkbox" data-act="zettel" '+(x.z?'checked':'')+'> Lernzettel fertig</label>'+
+  '<details style="flex:1 1 100%"><summary>'+(x.n?'Lernzettel / Notizen ('+x.n.length+' Zeichen)':'Lernzettel / Notizen schreiben')+'</summary><textarea data-act="note" aria-label="Lernzettel zu '+h(t.t)+'" placeholder="Stichpunkte, Definitionen, Beispiele …">'+h(x.n||'')+'</textarea></details>'+
+  (t.own?'<button class="link" data-act="delown" data-oid="'+h(t.oid)+'">Löschen</button>':'<button class="link" data-act="hide">Kommt bei mir nicht dran</button>')+'</div></div>';
+}
+
+function vZeit(){
+  const subs=st.subs.filter(s=>BY[s.id]);
+  if(!subs.length)return '<div class="empty"><h2>Erst Fächer wählen</h2><p>Für die Lernzeit brauchst du mindestens ein Fach.</p><a class="btn pri" href="#faecher" style="text-decoration:none;display:inline-flex;align-items:center">Fächer wählen</a></div>';
+  const opts=sel=>subs.map(s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+'>'+h(BY[s.id].name)+' ('+s.lvl+')</option>').join('');
+  const run=st.timer;
+  let html='<div class="two"><section class="timer"><h2 style="color:#fff">Timer</h2><div class="clock" data-clock>'+(run?'':'00:00:00')+'</div>'+
+  '<div class="row"><label for="tsub" class="small">Fach</label><select id="tsub" '+(run?'disabled':'')+'>'+opts(run?run.sub:(last()||subs[0].id))+'</select>'+
+  (run?'<button class="btn pri" data-act="stop">Stoppen und speichern</button><button class="link" style="color:#cfe0d9" data-act="cancel">Verwerfen</button>':'<button class="btn pri" data-act="start">Start</button>')+'</div>'+
+  '<p class="small" style="margin:0;opacity:.85">Läuft weiter, auch wenn du die Seite schließt.</p></section>'+
+  '<section><h2>Zeit nachtragen</h2><form id="manual" class="row" style="margin-top:10px"><select id="msub" aria-label="Fach">'+opts(last()||subs[0].id)+'</select><input type="number" id="mmin" min="1" max="720" step="5" placeholder="Minuten" aria-label="Minuten" style="width:7.5em"><input type="date" id="mdate" value="'+today()+'" aria-label="Datum"><input type="text" id="mnote" placeholder="Was hast du gelernt? (optional)" aria-label="Notiz" style="flex:1 1 200px"><button class="btn pri">Eintragen</button></form>'+
+  '<div class="row" style="margin-top:8px">'+[30,45,60,90].map(n=>'<button class="btn" data-act="quick" data-m="'+n+'">'+n+' min</button>').join('')+'</div></section></div>';
+  html+='<h3>Lernzeit pro Fach</h3><span class="seg" role="group" aria-label="Zeitraum">'+[['w','Diese Woche'],['m','30 Tage'],['a','Gesamt']].map(([k,l])=>'<button data-act="range" data-r="'+k+'" aria-pressed="'+(range===k)+'">'+l+'</button>').join('')+'</span>';
+  const from=range==='w'?weekStart():range==='m'?(()=>{const d=new Date();d.setDate(d.getDate()-29);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})():'';
+  const vals=subs.map(s=>[s,minutes(s.id,from)]);const mx=Math.max(1,...vals.map(v=>v[1]));
+  html+='<div style="margin-top:10px">'+vals.map(([s,v])=>'<div class="hb"><span>'+h(BY[s.id].name)+'</span><span class="tr"><i style="width:'+(v/mx*100)+'%"></i></span><span>'+fmtM(v)+'</span></div>').join('')+'</div>';
+  html+='<p class="mut">Zusammen: <b>'+fmtM(vals.reduce((a,v)=>a+v[1],0))+'</b></p>';
+  const list=[...ses].sort((a,b)=>(b.date+b.ts)>(a.date+a.ts)?1:-1).slice(0,40);
+  html+='<h3>Letzte Einträge</h3>'+(list.length?list.map(x=>'<div class="ses"><div><b>'+h(BY[x.sub]?.name||x.sub)+'</b> · '+fmtM(+x.min)+'<div class="small mut">'+h(fmtD(x.date))+(x.note?' · '+h(x.note):'')+'</div></div><button class="link" data-act="delses" data-id="'+h(x.id)+'">Löschen</button></div>').join(''):'<p class="mut">Noch nichts eingetragen. Starte den Timer oder trag eine Lerneinheit nach.</p>');
+  return html;
+}
+let range='w';
+const last=()=>{const s=[...ses].sort((a,b)=>a.ts<b.ts?1:-1)[0];return s&&mySub(s.sub)?s.sub:null};
+
+function vPick(first){
+  let html=first?'<div class="empty" style="margin-bottom:18px"><h2>Welche Fächer hast du im Abi?</h2><p style="margin:0">Wähl deine Prüfungsfächer und ob du sie als Leistungskurs (LK) oder Grundkurs (GK) hast. Danach siehst du für jedes Fach die Themen von Q1 bis Q4 und kannst sie mit der Ampel bewerten.</p></div>':'<h2>Meine Fächer</h2><p class="mut">In Hessen sind es meist zwei Leistungskurse und drei Grundkurs-Prüfungsfächer. Du kannst aber auch weitere Fächer zum Lernen hinzufügen.</p>';
+  const grp=[['Sprachen und Künste',['deutsch','englisch','franz','latein','spanisch','kunst','musik']],['Gesellschaft',['gesch','puw','geo','evrel','kathrel','ethik','philo']],['Mathematik, Naturwissenschaften, Sport',['mathe','bio','chemie','physik','info','sport']]];
+  html+='<div class="two">'+grp.map(([g,ids])=>'<section><h3 style="margin-top:8px">'+g+'</h3>'+ids.map(id=>{const m=mySub(id);return '<div class="pick"><span><b>'+h(BY[id].name)+'</b><br><span class="small mut">'+(BY[id].kind==='x'?'Abiturerlass 2027':'KCGO')+'</span></span><span class="seg" role="group" aria-label="'+h(BY[id].name)+'">'+[['','–'],['GK','GK'],['LK','LK']].map(([v,l])=>'<button data-act="pick" data-id="'+id+'" data-lvl="'+v+'" aria-pressed="'+((m?.lvl||'')===v)+'">'+l+'</button>').join('')+'</span></div>'}).join('')+'</section>').join('')+'</div>';
+  html+='<p class="small mut">Russisch, Griechisch, Italienisch und Wirtschaftswissenschaften fehlen noch, weil ich ihre Abschnitte im Abiturerlass 2027 nicht vollständig lesen konnte. Bei jedem Fach kannst du eigene Themen ergänzen.</p>';
+  if(st.subs.length)html+='<p><a class="btn pri" href="#start" style="text-decoration:none;display:inline-flex;align-items:center">Fertig, zur Übersicht</a></p>';
+  if(!first)html+='<h3>Daten sichern</h3><p class="small mut" id="sync">'+h(sync)+'</p><p class="small mut">Deine Daten bleiben nur in diesem Browser auf diesem Gerät, niemand sonst sieht sie. Wenn du den Browserverlauf samt Websitedaten löschst, sind sie weg. Sichere sie deshalb ab und zu mit „Daten kopieren“, zum Beispiel in eine Notiz. So kannst du sie auch auf ein anderes Gerät übertragen.</p>'+
+  '<div class="row"><button class="btn" data-act="export">Daten kopieren</button><button class="btn" data-act="wipe">Alle Daten löschen</button></div>'+
+  '<details style="margin-top:10px"><summary>Daten einfügen</summary><textarea id="imp" aria-label="Gesicherte Daten einfügen" placeholder="Hier den kopierten Text einfügen"></textarea><button class="btn" data-act="import" style="margin-top:8px">Daten übernehmen</button></details>';
+  return html;
+}
+
+/* Rendering */
+const app=document.getElementById('app');
+function route(){return (location.hash||'#start').slice(1)}
+function render(){
+  const r=route(),y=scrollY;
+  let html;
+  if(r.startsWith('fach-'))html=vFach(r.slice(5));
+  else if(r==='lernzeit')html=vZeit();
+  else if(r==='faecher')html=vPick(false);
+  else html=vStart();
+  const open=[...app.querySelectorAll('details[open]')].map(d=>d.closest('[data-k]')?.dataset.k||d.querySelector('summary')?.textContent);
+  app.innerHTML=html;
+  app.querySelectorAll('details').forEach(d=>{const k=d.closest('[data-k]')?.dataset.k||d.querySelector('summary')?.textContent;if(open.includes(k))d.open=true});
+  document.querySelectorAll('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+(r.startsWith('fach-')?'start':r==='faecher'||r==='lernzeit'?r:'start');on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  countdown();tick();
+  return y;
+}
+function rerender(){const y=scrollY;render();scrollTo(0,y)}
+function tick(){
+  if(!st.timer)return;
+  const s=Math.max(0,Math.floor((Date.now()-st.timer.start)/1000));
+  const t=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);
+  document.querySelectorAll('[data-clock]').forEach(e=>e.textContent=t);
+}
+setInterval(tick,1000);
+
+let toastT=0,undo=null;
+function toast(msg,fn){const t=document.getElementById('toast');undo=fn||null;t.innerHTML='<span>'+h(msg)+'</span>'+(fn?'<button data-act="undo">Rückgängig</button>':'');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;undo=null},6000)}
+document.getElementById('toast').addEventListener('click',e=>{if(e.target.dataset.act==='undo'&&undo){undo();undo=null;document.getElementById('toast').hidden=true}});
+
+function setTp(k,p){st.tp[k]={...(st.tp[k]||{}),...p};save()}
+function addSession(sub,min,date,note){
+  const x={id:uid(),sub,min:Math.round(min),date,note:note||'',ts:Date.now()};
+  ses.push(x);saveLocal();if(db)sesDoc(x.id).set(x).catch(()=>{});return x;
+}
+function delSession(id){
+  const x=ses.find(s=>s.id===id);if(!x)return;
+  ses=ses.filter(s=>s.id!==id);saveLocal();if(db)sesDoc(id).delete().catch(()=>{});
+  toast('Eintrag gelöscht',()=>{ses.push(x);saveLocal();if(db)sesDoc(x.id).set(x).catch(()=>{});rerender()});
+}
+function startTimer(sub){st.timer={sub,start:Date.now()};save();rerender()}
+function stopTimer(keep){
+  const t=st.timer;if(!t)return;st.timer=null;save();
+  const m=(Date.now()-t.start)/60000;
+  if(keep&&m>=1){addSession(t.sub,m,today(),'Timer');toast(fmtM(Math.round(m))+' für '+BY[t.sub].name+' gespeichert')}
+  else if(keep)toast('Unter einer Minute, nicht gespeichert');
+  rerender();
+}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA'||b.tagName==='FORM')return;
+  const a=b.dataset.act,k=b.closest('[data-k]')?.dataset.k;
+  if(a==='amp'){const cur=tps(k).a;setTp(k,{a:cur===b.dataset.a?null:b.dataset.a});rerender()}
+  else if(a==='hide'){setTp(k,{off:true});rerender();toast('Ausgeblendet',()=>{setTp(k,{off:false});rerender()})}
+  else if(a==='show'){setTp(b.dataset.k,{off:false});rerender()}
+  else if(a==='pick'||a==='addsub'||a==='lvl'){
+    const id=b.dataset.id,l=b.dataset.lvl,m=mySub(id);
+    if(!l)st.subs=st.subs.filter(s=>s.id!==id);
+    else if(m)m.lvl=l;
+    else st.subs.push({id,lvl:l,date:BY[id].dates.length===1?BY[id].dates[0]:''});
+    st.subs.sort((x,y)=>SUBJ.indexOf(BY[x.id])-SUBJ.indexOf(BY[y.id]));
+    save();
+    if(a==='pick'&&route()!=='faecher')location.hash='#faecher';else rerender();
+  }
+  else if(a==='setdate'){const m=mySub(b.dataset.id);m.date=b.dataset.d;save();rerender()}
+  else if(a==='start'){const s=b.dataset.id||document.getElementById('tsub')?.value;if(s)startTimer(s)}
+  else if(a==='stop')stopTimer(true);
+  else if(a==='cancel'){const t=st.timer;st.timer=null;save();rerender();toast('Timer verworfen',()=>{st.timer=t;save();rerender()})}
+  else if(a==='quick'){const s=document.getElementById('msub').value;addSession(s,+b.dataset.m,document.getElementById('mdate').value||today(),document.getElementById('mnote').value);toast(b.dataset.m+' min für '+BY[s].name+' eingetragen');rerender()}
+  else if(a==='range'){range=b.dataset.r;rerender()}
+  else if(a==='delses')delSession(b.dataset.id);
+  else if(a==='delown'){const sid=k.split(':')[0];const list=st.own[sid]||[];const o=list.find(x=>x.id===b.dataset.oid);st.own[sid]=list.filter(x=>x.id!==b.dataset.oid);save();rerender();toast('Thema gelöscht',()=>{(st.own[sid]=st.own[sid]||[]).push(o);save();rerender()})}
+  else if(a==='export'){const txt=JSON.stringify({abi27:1,st,ses});navigator.clipboard?.writeText(txt).then(()=>toast('Daten kopiert. Auf dem anderen Gerät unter „Daten einfügen“ einfügen.'),()=>{const t=document.getElementById('imp');t.closest('details').open=true;t.value=txt;t.select();toast('Kopieren ging nicht: Text unten markiert, bitte selbst kopieren.')})}
+  else if(a==='import'){try{const o=JSON.parse(document.getElementById('imp').value);if(!o||o.abi27!==1)throw 0;const old={st,ses};st=norm(o.st);ses=Array.isArray(o.ses)?o.ses:[];save();if(db)ses.forEach(x=>sesDoc(x.id).set(x).catch(()=>{}));rerender();toast('Daten übernommen',()=>{st=old.st;ses=old.ses;save();rerender()})}catch(err){toast('Das sieht nicht nach gesicherten Daten aus.')}}
+  else if(a==='wipe'){
+    if(b.dataset.sure){const old={st,ses};const ids=ses.map(x=>x.id);st=norm({});ses=[];save();if(db)ids.forEach(id=>sesDoc(id).delete().catch(()=>{}));location.hash='#start';rerender();toast('Alles gelöscht',()=>{st=old.st;ses=old.ses;save();if(db)ses.forEach(x=>sesDoc(x.id).set(x).catch(()=>{}));rerender()})}
+    else{b.dataset.sure=1;b.textContent='Wirklich alles löschen?';b.style.background='var(--r)';b.style.color='#fff'}
+  }
+});
+app.addEventListener('change',e=>{
+  const t=e.target,k=t.closest('[data-k]')?.dataset.k;
+  if(t.dataset.act==='zettel'){setTp(k,{z:t.checked});rerender()}
+  else if(t.dataset.act==='date'){const m=mySub(t.dataset.id);m.date=t.value;save();countdown()}
+});
+app.addEventListener('input',e=>{const t=e.target;if(t.dataset.act==='note'){const k=t.closest('[data-k]').dataset.k;setTp(k,{n:t.value});const s=t.closest('details').querySelector('summary');s.textContent=t.value?'Lernzettel / Notizen ('+t.value.length+' Zeichen)':'Lernzettel / Notizen schreiben'}});
+app.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='manual'){const m=+document.getElementById('mmin').value;if(!(m>0)){document.getElementById('mmin').focus();return}const s=document.getElementById('msub').value;addSession(s,m,document.getElementById('mdate').value||today(),document.getElementById('mnote').value);toast(fmtM(Math.round(m))+' für '+BY[s].name+' eingetragen');rerender();return}
+  if(f.dataset.act==='own'){const inp=f.querySelector('input');const v=inp.value.trim();if(!v)return;const sid=f.dataset.id;(st.own[sid]=st.own[sid]||[]).push({id:uid(),q:f.dataset.q,t:v});save();rerender()}
+});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+render();
+
+
+}
+</script>
+</body>
+</html>
